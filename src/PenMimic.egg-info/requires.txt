@@ -1,0 +1,12 @@
+numpy>=1.24
+opencv-python-headless>=4.8
+Pillow>=10.1
+
+[demo]
+flask>=3.0
+
+[dev]
+pytest>=8.0
+flask>=3.0
+build
+twine
