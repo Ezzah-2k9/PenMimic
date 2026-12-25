@@ -11,6 +11,7 @@ Pipeline for each photo:
 
 import json
 import warnings
+from itertools import combinations
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -54,16 +55,36 @@ class Glyph:
 # ---------------------------------------------------------------------------------------------
 # Steps 1-4: make the photo flat, even and readable
 # ---------------------------------------------------------------------------------------------
+def _pick_corner_squares(candidates):
+    """The four similar-sized squares that are furthest apart (ignores dark objects near the page).
+
+    `candidates` are (area, cx, cy), largest first. Falls back to the four largest.
+    """
+    best, best_area = candidates[:4], 0.0
+    for four in combinations(candidates[:12], 4):
+        if four[0][0] > 3 * four[3][0]:                  # the real squares are all about the same size
+            continue
+        hull = cv2.convexHull(np.array([[cx, cy] for _, cx, cy in four], dtype=np.float32))
+        area = cv2.contourArea(hull)
+        if len(hull) == 4 and area > best_area:
+            best, best_area = four, area
+    return best
+
+
 def find_marker_centers(gray):
     """Centres of the four corner squares, ordered top-left, top-right, bottom-right, bottom-left."""
     blurred = cv2.GaussianBlur(gray, (5, 5), 0)
     _, binary = cv2.threshold(blurred, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
-    contours, _ = cv2.findContours(binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    # CCOMP also returns shapes *inside* other shapes: a desk darker than the paper becomes one big
+    # shape around the page, and the squares are inside it. Entries with a parent are holes: skip them.
+    contours, hierarchy = cv2.findContours(binary, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
+    if hierarchy is None:
+        hierarchy = [[]]
 
     candidates = []
-    for contour in contours:
+    for contour, links in zip(contours, hierarchy[0]):
         area = cv2.contourArea(contour)
-        if area < 0.0002 * gray.size:
+        if links[3] != -1 or area < 0.0002 * gray.size:
             continue
         (cx, cy), (w, h), _ = cv2.minAreaRect(contour)   # rotation-proof bounding box
         if w == 0 or h == 0:
@@ -77,7 +98,7 @@ def find_marker_centers(gray):
         raise ValueError("Could not find the 4 black corner squares. Make sure the whole page "
                          "is visible, flat, well lit and on a plain surface.")
     candidates.sort(reverse=True)
-    pts = np.array([[cx, cy] for _, cx, cy in candidates[:4]], dtype=np.float32)
+    pts = np.array([[cx, cy] for _, cx, cy in _pick_corner_squares(candidates)], dtype=np.float32)
 
     total, diff = pts.sum(axis=1), pts[:, 1] - pts[:, 0]
     return np.array([pts[np.argmin(total)], pts[np.argmin(diff)],
