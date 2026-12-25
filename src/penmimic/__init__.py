@@ -3,7 +3,7 @@
 from .template import make_both_templates, make_template
 from .writer import Page, Writer
 
-__version__ = "0.1.3"
+__version__ = "0.1.4"
 __all__ = ["Writer", "Page", "make_template", "make_both_templates", "__version__"]
 
 
