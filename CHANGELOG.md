@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.4
 ### Fixed
 - Photos taken on a desk darker than the paper failed with "Could not find the 4 black corner squares".
   The page is now found on any plain desk, from black to white, and a dark object beside it is ignored.
