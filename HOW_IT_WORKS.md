@@ -36,7 +36,8 @@ Each page has:
 
 ### `glyphs.py` - from photo to letters
 1. **`find_marker_centers`** turns the photo black-and-white (Otsu's method picks the cut-off automatically),
-   finds blobs, and keeps the four biggest solid squares. A solid square fills its bounding box; a letter does not.
+   finds blobs (also inside a dark desk that surrounds the page), and keeps the four similar-sized solid squares that
+   are furthest apart. A solid square fills its bounding box; a letter does not.
 2. **`rectify`** uses a *perspective transform*: we know where the four squares should be on a flat page and where
    they are in the photo, so OpenCV computes the warp that flattens the photo into a perfect A4 page.
 3. **`normalise_lighting`** estimates how bright the blank paper is in each place (a morphological *close* erases

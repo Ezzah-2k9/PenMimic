@@ -128,12 +128,12 @@ See [HOW_IT_WORKS.md](https://github.com/Ezzah-2k9/PenMimic/blob/main/HOW_IT_WOR
 [CHANGELOG.md](https://github.com/Ezzah-2k9/PenMimic/blob/main/CHANGELOG.md) for what changed.
 
 ## Results
-- 50 automated tests (`pytest`), run by GitHub Actions on Python 3.10 to 3.14 and on Windows and macOS.
+- 60 automated tests (`pytest`), run by GitHub Actions on Python 3.10 to 3.14 and on Windows and macOS.
 - The tests use *synthetic* "handwriting" made from a computer font, photographed with simulated perspective,
   shadow and noise. They prove the pipeline works, not that it looks good on every real hand.
 
 ## Limitations
-- Needs a clean template: a pen that is too light, boxes crossed by ink, or a dark/uneven background can break extraction.
+- Needs a clean template: a pen that is too light, boxes crossed by ink, or a cluttered background can break extraction.
 - Cursive mode overlaps and tightens letters inside a word so they touch, but it still pastes separate letter images; it does not draw one continuous pen stroke.
 - Only the characters on the template (A-Z, a-z, 0-9, `.,!?'"-:;()`). Others fall back to the other case,
   then `?`, then a blank gap.

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+### Fixed
+- Photos taken on a desk darker than the paper failed with "Could not find the 4 black corner squares".
+  The page is now found on any plain desk, from black to white, and a dark object beside it is ignored.
+
 ## 0.1.3
 Same code as 0.1.2, released with the fixed README under a regular version number.
 - The README installs with `pip install PenMimic` and links to https://pypi.org/project/PenMimic/.
